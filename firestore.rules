@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function session(s) { return get(/databases/$(db)/documents/sessions/$(s)).data; }
+    function isTeacher() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'teacher'; }
+
+    match /users/{u} {
+      allow read, write: if request.auth.uid == u;
+    }
+
+    // Classes belong to the lecturer who created them.
+    match /courses/{c} {
+      allow create: if isTeacher() && request.resource.data.teacherId == request.auth.uid;
+      allow read, update, delete: if signedIn() && resource.data.teacherId == request.auth.uid;
+    }
+
+    match /sessions/{s} {
+      // Students open one session by its link (get). They cannot list sessions.
+      allow get: if true;
+      allow list: if signedIn() && resource.data.teacherId == request.auth.uid;
+      allow create: if isTeacher() && request.resource.data.teacherId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.teacherId == request.auth.uid;
+
+      // The correct answer to the check question, stored encrypted. Students can never read it.
+      match /private/{k} {
+        allow read, write: if signedIn() && session(s).teacherId == request.auth.uid;
+      }
+
+      match /attendance/{studentKey} {
+        allow read, delete: if signedIn() && session(s).teacherId == request.auth.uid;
+        // No login: anyone with the link can add ONE record, only inside the session window.
+        // There is no update rule, so a record can't be overwritten.
+        // The record holds only ciphertext (k, iv, ct). The id is a 64-character hash of the student ID.
+        allow create: if session(s).kind != 'cancelled'
+          && request.time.toMillis() >= session(s).start
+          && request.time.toMillis() <= session(s).end
+          && request.resource.data.keys().hasOnly(['k', 'iv', 'ct', 'ts', 'expireAt'])
+          && request.resource.data.k is string && request.resource.data.k.size() < 500
+          && request.resource.data.iv is string && request.resource.data.iv.size() < 30
+          && request.resource.data.ct is string && request.resource.data.ct.size() < 1500
+          && request.resource.data.expireAt == session(s).expireAt
+          && studentKey.matches('[0-9a-f]{64}');
+      }
+    }
+  }
+}
