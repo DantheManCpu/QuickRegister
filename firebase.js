@@ -4,10 +4,12 @@ import {getAuth} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.
 import {getFirestore} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCAyLyqGeATfcvfz_J-vNZb2mphMA5yZhA",
+  authDomain: "quickregister-b688a.firebaseapp.com",
+  projectId: "quickregister-b688a",
+  storageBucket: "quickregister-b688a.firebasestorage.app",
+  messagingSenderId: "734012210579",
+  appId: "1:734012210579:web:a1e314e7ba42094b627c66"
 };
 
 // Lecturers type this code when creating an account (testing only).
