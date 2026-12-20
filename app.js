@@ -1,5 +1,5 @@
 // app.js: lecturer portal (Classroom-style class cards, sessions, QR codes, Excel export)
-import {auth, db, LECTURER_CODE, idKey, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+import {auth, db, idKey, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
   EmailAuthProvider, reauthenticateWithCredential, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, collection, query, where, Timestamp} from "./firebase.js";
 import {makeVault, unlockVault, seal, unseal, b64} from "./crypto.js";
 
@@ -31,7 +31,7 @@ function authView() {
   const reg = mode === "register";
   app.innerHTML = `${topbar()}<div class="box auth"><h2>${reg ? "Create lecturer account" : "Lecturer log in"}</h2>
     ${reg ? fld("a-name", "Full name") : ""}${fld("a-email", "Email", "email", 'autocomplete="username"')}${fld("a-pw", "Password", "password", `autocomplete="${reg ? "new-password" : "current-password"}"`)}
-    ${reg ? fld("a-code", "Lecturer access code") : ""}<p class="err" id="err"></p>
+    <p class="err" id="err"></p>
     <button data-a="${reg ? "register" : "login"}">${reg ? "Create account" : "Log in"}</button>
     <p class="muted">${reg ? "Have an account?" : "New lecturer?"} <button class="link" data-a="mode" data-id="${reg ? "login" : "register"}">${reg ? "Log in" : "Create an account"}</button></p>
     <p class="note">Students don't log in. They scan the QR code for a session.</p></div>`;
@@ -40,7 +40,6 @@ const friendly = e => ({"auth/email-already-in-use":"That email is already regis
 async function register() {
   if (!val("a-name")) return say("Enter your full name.");
   if ($("a-pw").value.length < 12) return say("Use a password of at least 12 characters.");
-  if (val("a-code") !== LECTURER_CODE) return say("Wrong lecturer access code.");
   try {
     const u = await createUserWithEmailAndPassword(auth, val("a-email"), $("a-pw").value);
     await setDoc(doc(db, "users", u.user.uid), {name:val("a-name"), role:"teacher"});
