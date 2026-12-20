@@ -12,9 +12,6 @@ export const firebaseConfig = {
   appId: "1:734012210579:web:a1e314e7ba42094b627c66"
 };
 
-// Lecturers type this code when creating an account (testing only).
-export const LECTURER_CODE = "LECTURER2026";
-
 const fb = initializeApp(firebaseConfig);
 export const auth = getAuth(fb);
 export const db = getFirestore(fb);
